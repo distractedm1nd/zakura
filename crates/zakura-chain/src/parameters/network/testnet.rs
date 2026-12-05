@@ -196,7 +196,7 @@ impl From<&BTreeMap<Height, NetworkUpgrade>> for ConfiguredActivationHeights {
                 NetworkUpgrade::Nu6_2 => &mut configured_activation_heights.nu6_2,
                 NetworkUpgrade::Nu6_3 => &mut configured_activation_heights.nu6_3,
                 NetworkUpgrade::Nu7 => &mut configured_activation_heights.nu7,
-                NetworkUpgrade::Nu7_1 => &mut configured_activation_heights.nu7_1,
+                NetworkUpgrade::Nu8 => &mut configured_activation_heights.nu8,
                 #[cfg(zcash_unstable = "zfuture")]
                 NetworkUpgrade::ZFuture => &mut configured_activation_heights.zfuture,
                 NetworkUpgrade::Genesis => continue,
@@ -580,9 +580,9 @@ pub struct ConfiguredActivationHeights {
     /// Activation height for `NU7` network upgrade.
     #[serde(rename = "NU7")]
     pub nu7: Option<u32>,
-    /// Activation height for `NU7.1` network upgrade.
-    #[serde(rename = "NU7.1")]
-    pub nu7_1: Option<u32>,
+    /// Activation height for `NU8` network upgrade.
+    #[serde(rename = "NU8")]
+    pub nu8: Option<u32>,
     /// Activation height for `ZFuture` network upgrade.
     #[serde(rename = "ZFuture")]
     #[cfg(zcash_unstable = "zfuture")]
@@ -606,7 +606,7 @@ impl ConfiguredActivationHeights {
             nu6_2,
             nu6_3,
             nu7,
-            nu7_1,
+            nu8,
             #[cfg(zcash_unstable = "zfuture")]
             zfuture,
         } = self;
@@ -630,7 +630,7 @@ impl ConfiguredActivationHeights {
             nu6_2,
             nu6_3,
             nu7,
-            nu7_1,
+            nu8,
             #[cfg(zcash_unstable = "zfuture")]
             zfuture,
         }
@@ -651,7 +651,7 @@ impl ConfiguredActivationHeights {
             self.nu6_2,
             self.nu6_3,
             self.nu7,
-            self.nu7_1,
+            self.nu8,
             #[cfg(zcash_unstable = "zfuture")]
             self.zfuture,
         ]
@@ -675,7 +675,7 @@ impl ConfiguredActivationHeights {
             nu6_2: self.nu6_2.or(base.nu6_2),
             nu6_3: self.nu6_3.or(base.nu6_3),
             nu7: self.nu7.or(base.nu7),
-            nu7_1: self.nu7_1.or(base.nu7_1),
+            nu8: self.nu8.or(base.nu8),
             #[cfg(zcash_unstable = "zfuture")]
             zfuture: self.zfuture.or(base.zfuture),
         }
@@ -921,7 +921,7 @@ impl ParametersBuilder {
             nu6_2,
             nu6_3,
             nu7,
-            nu7_1,
+            nu8,
             #[cfg(zcash_unstable = "zfuture")]
             zfuture,
         }: ConfiguredActivationHeights,
@@ -951,7 +951,7 @@ impl ParametersBuilder {
                 .chain(nu6_2.into_iter().map(|h| (h, Nu6_2)))
                 .chain(nu6_3.into_iter().map(|h| (h, Nu6_3)))
                 .chain(nu7.into_iter().map(|h| (h, Nu7)))
-                .chain(nu7_1.into_iter().map(|h| (h, Nu7_1)));
+                .chain(nu8.into_iter().map(|h| (h, Nu8)));
 
             #[cfg(zcash_unstable = "zfuture")]
             let activation_heights =
@@ -1400,8 +1400,8 @@ pub struct RegtestParameters {
     /// Height at which this chain starts applying the post-quantum transparent output
     /// rules. Off by default, and only a Regtest chain can set it: the format is not
     /// deployed on any public network, so a height here is a local test decision rather
-    /// than a network upgrade. It must be at or after NU7.1, since only a v7 transaction
-    /// can create or spend a post-quantum output, and so needs a build that has an NU7.1
+    /// than a network upgrade. It must be at or after NU8, since only a v7 transaction
+    /// can create or spend a post-quantum output, and so needs a build that has an NU8
     /// consensus branch ID. The node reads it from
     /// `network.params.pq_activation_height` in its configuration file, and refuses it
     /// unless the binary was built with the `pq` feature.
@@ -1608,15 +1608,15 @@ impl Parameters {
         check_derived_nsm_seed_schedule(&Network::new_configured_testnet(parameters.clone()))?;
         check_checkpoint_coverage(&Network::new_configured_testnet(parameters.clone()))?;
         if let Some(pq_activation_height) = pq_activation_height {
-            if !crate::parameters::network_upgrade::NU7_1_HAS_BRANCH_ID {
-                return Err(ParametersBuilderError::PqWithoutNu7_1BranchId);
+            if !crate::parameters::network_upgrade::NU8_HAS_BRANCH_ID {
+                return Err(ParametersBuilderError::PqWithoutNu8BranchId);
             }
-            let nu7_1_activation_height = NetworkUpgrade::Nu7_1
+            let nu8_activation_height = NetworkUpgrade::Nu8
                 .activation_height(&Network::new_configured_testnet(parameters.clone()));
-            if nu7_1_activation_height.is_none_or(|nu7_1| pq_activation_height < nu7_1) {
+            if nu8_activation_height.is_none_or(|nu8| pq_activation_height < nu8) {
                 return Err(ParametersBuilderError::PqBeforeV7 {
                     pq_activation_height,
-                    nu7_1_activation_height,
+                    nu8_activation_height,
                 });
             }
         }

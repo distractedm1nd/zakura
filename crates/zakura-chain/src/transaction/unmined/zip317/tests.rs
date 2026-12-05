@@ -161,7 +161,7 @@ fn pq_only_transaction(inputs: usize, script_len: usize, outputs: usize) -> Tran
         },
     };
     Transaction::V7 {
-        network_upgrade: NetworkUpgrade::Nu7_1,
+        network_upgrade: NetworkUpgrade::Nu8,
         lock_time: LockTime::unlocked(),
         expiry_height: Height(1),
         inputs: Vec::new(),

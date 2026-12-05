@@ -737,7 +737,7 @@ pub(crate) async fn pq_mempool_test(implementation: Implementation) -> Result<()
         fee: i64,
     ) -> Result<Transaction> {
         Ok(Transaction::V7 {
-            network_upgrade: NetworkUpgrade::Nu7_1,
+            network_upgrade: NetworkUpgrade::Nu8,
             lock_time: LockTime::unlocked(),
             expiry_height: Height(0),
             inputs,
@@ -761,20 +761,20 @@ pub(crate) async fn pq_mempool_test(implementation: Implementation) -> Result<()
     let _guard = zakura_test::init();
     let maturity = transparent::MIN_TRANSPARENT_COINBASE_MATURITY;
     // PQ inputs and outputs activate a few blocks after the first coinbase output matures,
-    // so the pool can refuse them first. NU7.1, which v7 transactions need, activates just before.
+    // so the pool can refuse them first. NU8, which v7 transactions need, activates just before.
     let activation = Height(maturity + 4);
-    let nu7_1 = Height(activation.0 - 1);
+    let nu8 = Height(activation.0 - 1);
     let net = Network::new_regtest(RegtestParameters {
         pq_activation_height: Some(activation),
         activation_heights: ConfiguredActivationHeights {
             nu5: Some(1),
-            nu7_1: Some(nu7_1.0),
+            nu8: Some(nu8.0),
             ..Default::default()
         },
-        // NU7.1 is also this chain's NU6.1 activation block, whose coinbase pays a lockbox
+        // NU8 is also this chain's NU6.1 activation block, whose coinbase pays a lockbox
         // disbursement out of that block's own lockbox deposit.
         funding_streams: Some(vec![ConfiguredFundingStreams {
-            height_range: Some(nu7_1..Height(1_000)),
+            height_range: Some(nu8..Height(1_000)),
             recipients: Some(vec![ConfiguredFundingStreamRecipient {
                 receiver: FundingStreamReceiver::Deferred,
                 numerator: 1,

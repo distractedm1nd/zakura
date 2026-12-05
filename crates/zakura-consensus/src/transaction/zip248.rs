@@ -42,8 +42,8 @@ pub(crate) fn activation(bundle: BundleKind) -> Option<NetworkUpgrade> {
         | BundleKind::Sapling
         | BundleKind::Orchard
         | BundleKind::Ironwood
-        | BundleKind::Fee => Some(NetworkUpgrade::Nu7_1),
-        // NU7.1 does not deploy ZIP 233. Activating it also needs `zcash_primitives` to
+        | BundleKind::Fee => Some(NetworkUpgrade::Nu8),
+        // NU8 does not deploy ZIP 233. Activating it also needs `zcash_primitives` to
         // decode an NSM delta and to check ZIP 233's sign rule on it in
         // `check_v7_transaction_rules`, and its output rule to count a ZIP 233 amount as
         // an output, as `check::has_inputs_and_outputs` does.
@@ -125,7 +125,7 @@ fn bundles_are_active(
 /// `pq_active` says whether they are active at the block's height, see
 /// [`zakura_script::pq_active`]: never on a public network, and on Regtest from the
 /// configured PQ activation height, which the network configuration requires to be at or
-/// after NU7.1. This runs with the bundle availability check, before any spent coin is
+/// after NU8. This runs with the bundle availability check, before any spent coin is
 /// looked up.
 fn pq_entries_are_active(tx: &Transaction, pq_active: bool) -> Result<(), TransactionError> {
     if pq_active || (tx.pq_inputs().is_empty() && tx.pq_outputs().is_empty()) {
@@ -299,7 +299,7 @@ mod tests {
     /// transparent delta of `delta`.
     fn pq_outputs_only(pq_outputs: Vec<transparent::PqOutput>, delta: i64) -> Transaction {
         Transaction::V7 {
-            network_upgrade: NetworkUpgrade::Nu7_1,
+            network_upgrade: NetworkUpgrade::Nu8,
             lock_time: LockTime::unlocked(),
             expiry_height: Height(0),
             inputs: vec![],

@@ -183,7 +183,7 @@ fn the_legacy_only_transaction_matches_the_common_vectors() {
     let _init_guard = zakura_test::init();
 
     let wire = hex::decode(concat!(
-        "07000080f7fffffffeffffff0000000064000000020000f40100000000000005000cfeffffffffff",
+        "07000080f7ffffff9230e1420000000064000000020000f40100000000000005000cfeffffffffff",
         "ff010000400101010101010101010101010101010101010101010101010101010101010101010000",
         "0000ffffffff022c010000000000000152c800000000000000015300000100000401000151",
     ))
@@ -192,11 +192,11 @@ fn the_legacy_only_transaction_matches_the_common_vectors() {
     assert_eq!(encode(&tx), wire, "re-encodes to the same bytes");
     assert_eq!(
         hex::encode(tx.hash().0),
-        "9d5a138d928cf8754b9ff5c0c9747c700d0b57c49512a93427f33f8789747678"
+        "788152f36f7d06689b4fc27f37d1a65161f7776423136983e002a6636beb34b7"
     );
     assert_eq!(
         hex::encode(tx.auth_digest().expect("v7 has an auth digest").0),
-        "70ed526f21f5e2c2cd4f8025f0f1f748b0e99facea809eb10dfc561c72978d41"
+        "33c94ced49250111183486755a69939f5f54189411efe54780252bccae38d8ef"
     );
 }
 
@@ -489,7 +489,7 @@ mod with_pq {
 
         let tx = decode(&pq_envelope().encode()).expect("decodes");
         let common = tx
-            .to_librustzcash(NetworkUpgrade::Nu7_1)
+            .to_librustzcash(NetworkUpgrade::Nu8)
             .expect("Common decodes PQ inputs and outputs with its `pq` feature");
         assert_eq!(common.txid().as_ref(), &tx.hash().0);
         let parts = common.pq_parts().expect("Common keeps the PQ entries");
@@ -501,7 +501,7 @@ mod with_pq {
     /// `zcash_primitives`): one legacy input, two legacy outputs, two PQ inputs and two PQ
     /// outputs, all in the transparent bundle.
     const MIXED_TX: &str = concat!(
-        "07000080f7fffffffeffffff0000000064000000020000e803000000000000050018fcffffffffff",
+        "07000080f7ffffff9230e1420000000064000000020000e803000000000000050018fcffffffffff",
         "ff010000e40101010101010101010101010101010101010101010101010101010101010101010000",
         "0000ffffffff022c010000000000000152c800000000000000015302020202020202020202020202",
         "020202020202020202020202020202020202020205000000feffffff030303030303030303030303",
@@ -520,11 +520,11 @@ mod with_pq {
         assert_eq!(encode(&tx), wire, "re-encodes to the same bytes");
         assert_eq!(
             hex::encode(tx.hash().0),
-            "830d75f152edd68acbe59f9577992684914acec8f03832723931bb854fb2f54d"
+            "83b9cc1f347410e85c8827e90e177a308a98b586ffb46d6ea6fc7ac0f989c332"
         );
         assert_eq!(
             hex::encode(tx.auth_digest().expect("v7 has an auth digest").0),
-            "3eb754f03274c82a03811d520fc8378d6cd411fd5a7b8b5d3ff4eaafc8e52b10"
+            "e16e06a5559c5f800ee83904db357cdeddcca2d5eba2bc173a551cd750438f07"
         );
 
         let v7 = super::V7Ref::of(&tx).expect("v7");
@@ -549,8 +549,8 @@ mod with_pq {
         let previous = [previous_output(1_000, &[0x51])];
         let coins = vector_pq_coins();
         for (index, expected) in [
-            "a8f1d234eccfd54ab92c739fa5f74069d20c3ac51607120e7504e4cd2c184e25",
-            "1ae8e1369f49d5af44acb19386f92ce4d902f19ed9db127c022b2e7ca5ce4a37",
+            "ce48f67aa2449971f51f44a3829ddae8e009f8c909f480777591593b1c1f411d",
+            "e9f5adf481d2b1c05e7284aeb43e3d96f770eb3dad6a4c54a4217f482787c0f6",
         ]
         .into_iter()
         .enumerate()
@@ -595,21 +595,21 @@ mod with_pq {
 
         let tx = check_common_vector(
             concat!(
-                "07000080f7fffffffeffffff0000000064000000020000f40100000000000005000cfeffffffffff",
+                "07000080f7ffffff9230e1420000000064000000020000f40100000000000005000cfeffffffffff",
                 "ff010000a80000020202020202020202020202020202020202020202020202020202020202020202",
                 "05000000feffffff0303030303030303030303030303030303030303030303030303030303030303",
                 "01000000000000000290010000000000000001111111111111111111111111111111111111111111",
                 "11111111111111111111115802000000000000000122222222222222222222222222222222222222",
                 "222222222222222222222222220100000d01000502aabb01510100020151",
             ),
-            "0882c03df226d09bba3a6726766fa9a9918c33fb0097454b1c7bf2773a2ecfe1",
-            "98b82f3cfa99d000d9f197b7d0143c55ead49cfbd52480eaaab79d03f6210db1",
+            "e2578583ffbb879b4268827a86cc5397aebbd8e20d0a744871d9f0a5be9777aa",
+            "9939e5e4801f5781d2fbb4151bf867ef97f8a87f31420e5412dc5d00976b43d2",
         );
         assert!(tx.inputs().is_empty() && tx.outputs().is_empty());
         let coins = vector_pq_coins();
         for (index, expected) in [
-            "de4f9cb9639acb60d1e07ad950e6d8685e1d1e261612c014b83abcba1f99da67",
-            "e036a21c410f80f0aac8a701ca0416725f81c95b2ee2bc52887b2b5ce6e00fd0",
+            "162eaaff8b6a07cb87651e49374f5d2d6d6af863943c10703fcae5ff0ebd4252",
+            "5eb4622ce4817e03d9d7986da4c2718fd590cdca5d82b20546abe1e287b15e84",
         ]
         .into_iter()
         .enumerate()
@@ -630,16 +630,16 @@ mod with_pq {
 
         let tx = check_common_vector(
             concat!(
-                "07000080f7fffffffeffffff0000000064000000020000640000000000000005009cffffffffffff",
+                "07000080f7ffffff9230e1420000000064000000020000640000000000000005009cffffffffffff",
                 "ff010000800101010101010101010101010101010101010101010101010101010101010101010000",
                 "0000ffffffff00000290010000000000000001555555555555555555555555555555555555555555",
                 "5555555555555555555555f401000000000000000166666666666666666666666666666666666666",
                 "666666666666666666666666660100000401000151",
             ),
-            "3084b934dc9b4b04281bf773ba1017dedd1e5e9a50cc3aa637139bdaebcd32ff",
+            "59431f96210eada4958b6201d975e8ff6ec8647286b8b4823e41d91935e25f2e",
             // The same as the legacy-only vector's: the authorizing data is the one legacy
             // record, and the PQ authorizing digest is over no records in both.
-            "70ed526f21f5e2c2cd4f8025f0f1f748b0e99facea809eb10dfc561c72978d41",
+            "33c94ced49250111183486755a69939f5f54189411efe54780252bccae38d8ef",
         );
         assert!(tx.pq_inputs().is_empty());
         assert_eq!(tx.pq_outputs().len(), 2);

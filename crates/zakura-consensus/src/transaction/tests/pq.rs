@@ -46,13 +46,13 @@ fn context() -> &'static [u8] {
     output::signing_context(NetworkType::Regtest, PARAMETERS)
 }
 
-/// A Regtest chain with NU7.1 active from height 1, so v7 transactions are valid, and PQ
+/// A Regtest chain with NU8 active from height 1, so v7 transactions are valid, and PQ
 /// inputs and outputs from `activation`.
 fn network(activation: Option<Height>) -> Network {
     Network::new_regtest(RegtestParameters {
         pq_activation_height: activation,
         activation_heights: ConfiguredActivationHeights {
-            nu7_1: Some(1),
+            nu8: Some(1),
             ..Default::default()
         },
         ..Default::default()
@@ -126,7 +126,7 @@ impl Spend {
         };
         let pq_previous = pq_coin(100_000);
         let transaction = Transaction::V7 {
-            network_upgrade: NetworkUpgrade::Nu7_1,
+            network_upgrade: NetworkUpgrade::Nu8,
             inputs: vec![Input::PrevOut {
                 outpoint: LEGACY_OUTPOINT,
                 unlock_script: Script::new(&[]),
@@ -500,7 +500,7 @@ fn legacy_constructor_rejects_a_transaction_that_spends_a_pq_coin() {
     let error = CachedFfiTransaction::new(
         Arc::new(spend.transaction),
         Arc::new(vec![spend.legacy_previous]),
-        NetworkUpgrade::Nu7_1,
+        NetworkUpgrade::Nu8,
     )
     .expect_err("a PQ spend requires its previous PQ output");
     assert_eq!(error, zakura_script::Error::PqIndex);
@@ -547,7 +547,7 @@ fn a_transparent_delta_needs_a_legacy_or_pq_input_or_output() {
     assert_eq!(
         crate::transaction::zip248::check_bundles_and_deltas(
             &spend.transaction,
-            NetworkUpgrade::Nu7_1,
+            NetworkUpgrade::Nu8,
             true
         ),
         Err(TransactionError::V7DeltaWithoutBundle(BundleKind::Transparent)),

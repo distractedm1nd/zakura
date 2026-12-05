@@ -78,7 +78,7 @@ fn v7_tx(
     pq_outputs: Vec<transparent::PqOutput>,
 ) -> Arc<Transaction> {
     Arc::new(Transaction::V7 {
-        network_upgrade: NetworkUpgrade::Nu7_1,
+        network_upgrade: NetworkUpgrade::Nu8,
         lock_time: LockTime::unlocked(),
         expiry_height: Height(0),
         inputs: legacy_inputs
@@ -113,7 +113,7 @@ fn v7_tx(
 fn v7_coinbase(height: Height, zatoshis: i64, address: &Address) -> Arc<Transaction> {
     let value = Amount::try_from(zatoshis).expect("test amounts are valid");
     Arc::new(Transaction::V7 {
-        network_upgrade: NetworkUpgrade::Nu7_1,
+        network_upgrade: NetworkUpgrade::Nu8,
         lock_time: LockTime::unlocked(),
         expiry_height: height,
         inputs: Vec::new(),

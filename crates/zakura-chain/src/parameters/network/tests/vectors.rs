@@ -35,7 +35,7 @@ fn check_parameters_impl() {
         zp_consensus::NetworkUpgrade::Nu6_2,
         zp_consensus::NetworkUpgrade::Nu6_3,
         zp_consensus::NetworkUpgrade::Nu7,
-        zp_consensus::NetworkUpgrade::Nu7_1,
+        zp_consensus::NetworkUpgrade::Nu8,
     ];
 
     for (network, zp_network) in [
@@ -416,12 +416,12 @@ fn bip70_network_names_are_stable_for_every_network_kind() {
 fn activates_network_upgrades_correctly() {
     let expected_nu6_3_activation_height = 1;
     let expected_nu7_activation_height = 2;
-    let expected_nu7_1_activation_height = 3;
+    let expected_nu8_activation_height = 3;
     let network = testnet::Parameters::build()
         .with_activation_heights(ConfiguredActivationHeights {
             nu6_3: Some(expected_nu6_3_activation_height),
             nu7: Some(expected_nu7_activation_height),
-            nu7_1: Some(expected_nu7_1_activation_height),
+            nu8: Some(expected_nu8_activation_height),
             ..Default::default()
         })
         .expect("failed to set activation heights")
@@ -442,7 +442,7 @@ fn activates_network_upgrades_correctly() {
     for nu in NetworkUpgrade::iter().skip(1) {
         let expected_activation_height = match nu {
             NetworkUpgrade::Nu7 => expected_nu7_activation_height,
-            NetworkUpgrade::Nu7_1 => expected_nu7_1_activation_height,
+            NetworkUpgrade::Nu8 => expected_nu8_activation_height,
             _ => expected_nu6_3_activation_height,
         };
 
@@ -1514,26 +1514,26 @@ fn regtest_rejects_checkpoints_from_another_genesis() {
     ));
 }
 
-/// Checks that Regtest refuses post-quantum outputs that activate before NU7.1, since only a
+/// Checks that Regtest refuses post-quantum outputs that activate before NU8, since only a
 /// v7 transaction can create or spend one.
 #[test]
-fn regtest_refuses_pq_activation_before_nu7_1() {
-    let regtest = |pq: u32, nu7_1: Option<u32>| {
+fn regtest_refuses_pq_activation_before_nu8() {
+    let regtest = |pq: u32, nu8: Option<u32>| {
         testnet::Parameters::new_regtest(RegtestParameters {
             pq_activation_height: Some(Height(pq)),
             activation_heights: ConfiguredActivationHeights {
-                nu7_1,
+                nu8,
                 ..Default::default()
             },
             ..Default::default()
         })
     };
-    for (pq, nu7_1) in [(4, Some(5)), (5, None)] {
+    for (pq, nu8) in [(4, Some(5)), (5, None)] {
         assert_eq!(
-            regtest(pq, nu7_1).unwrap_err(),
+            regtest(pq, nu8).unwrap_err(),
             ParametersBuilderError::PqBeforeV7 {
                 pq_activation_height: Height(pq),
-                nu7_1_activation_height: nu7_1.map(Height),
+                nu8_activation_height: nu8.map(Height),
             }
         );
     }
